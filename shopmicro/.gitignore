@@ -1,0 +1,49 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Java / Maven build output
+**/target/
+*.class
+*.jar
+*.war
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+.project
+.classpath
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.swp
+*.bak
+
+# Local database backups and dumps
+*.sql.gz
+*.dump
+*.bak
+
+# Node.js dependencies (if added later)
+node_modules/
+
+# Terraform files (if infrastructure code is added later)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
