@@ -30,7 +30,7 @@ and set image_url in db/init.sql to /images/<file>.jpg.
 
 Health and metrics: /actuator/health and /actuator/prometheus on each service.
 
-## DevOps work to add (this is your project)
+## DevOps work to add 
 1. GitHub Actions: build, test, SonarQube, Trivy, push image tagged with commit SHA
 2. Terraform: VPC + EKS + ECR (+ RDS MySQL for production)
 3. Kubernetes manifests/Helm: Deployments, Services, Ingress, HPA, Secrets
