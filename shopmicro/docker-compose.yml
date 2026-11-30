@@ -1,0 +1,44 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  product-service:
+    build: ./product-service
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/productdb
+      DB_USER: root
+      DB_PASSWORD: root
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  order-service:
+    build: ./order-service
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/orderdb
+      DB_USER: root
+      DB_PASSWORD: root
+      PRODUCT_SERVICE_URL: http://product-service:8081
+    depends_on:
+      mysql: { condition: service_healthy }
+      product-service: { condition: service_started }
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - product-service
+      - order-service
+
+volumes:
+  mysql-data:

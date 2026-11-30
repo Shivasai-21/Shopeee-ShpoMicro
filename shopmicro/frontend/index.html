@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopMicro - Online Shopping</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="topstrip">🚚 Free delivery on orders above ₹999 &nbsp;•&nbsp; 💳 Cash on delivery available</div>
+<header class="header">
+  <a class="logo" href="/" aria-label="ShopMicro home">Shop<span>Micro</span></a>
+  <form class="search" id="searchForm">
+    <select id="catSelect" aria-label="Category"><option value="">All</option></select>
+    <input id="searchInput" type="search" placeholder="Search for laptops, shoes, books..." aria-label="Search">
+    <button type="submit" aria-label="Search">🔍</button>
+  </form>
+  <button class="hbtn" id="ordersBtn">📦<small>Returns</small><b>Orders</b></button>
+  <button class="hbtn cartbtn" id="cartBtn">🛒<span id="cartCount" class="badge">0</span><b>Cart</b></button>
+</header>
+<nav class="chips" id="chips"></nav>
+
+<section class="hero">
+  <div>
+    <h1>Big Savings on Top Brands</h1>
+    <p>Mobiles, laptops, appliances, fashion and more, delivered to your door.</p>
+    <button class="primary" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Shop now</button>
+  </div>
+  <div class="hero-art">🛍️</div>
+</section>
+
+<main class="layout">
+  <aside class="filters">
+    <h3>Filters</h3>
+    <label>Price range (₹)</label>
+    <div class="row"><input id="minP" type="number" min="0" placeholder="Min"><input id="maxP" type="number" min="0" placeholder="Max"></div>
+    <div class="quick" id="quick"></div>
+    <button class="primary full" id="applyPrice">Apply</button>
+    <button class="link" id="clearAll">Clear all filters</button>
+  </aside>
+  <section>
+    <div class="toolbar">
+      <div id="resultInfo">Loading...</div>
+      <label>Sort by
+        <select id="sort">
+          <option value="featured">Featured</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="newest">Newest</option>
+          <option value="name">Name</option>
+        </select>
+      </label>
+    </div>
+    <div id="grid" class="grid"></div>
+    <div id="pager" class="pager"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div><b>ShopMicro</b><br>A microservices demo: Spring Boot, MySQL, Nginx, Docker.</div>
+  <div>Product ratings and MRP are sample data. No real payments are processed.</div>
+</footer>
+
+<div id="overlay" class="overlay hidden"></div>
+<aside id="drawer" class="drawer hidden" aria-label="Shopping cart"></aside>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
