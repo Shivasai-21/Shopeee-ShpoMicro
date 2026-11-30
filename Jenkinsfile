@@ -41,11 +41,11 @@ pipeline {
                     ).trim()
 
                     def buildDate = sh(
-                        script: 'date -u +%Y%m%d-%H%M%S-%N',
+                        script: 'date -u +%Y%m%d',
                         returnStdout: true
                     ).trim()
 
-                    env.IMAGE_TAG = "${buildDate}-${commitId}"
+                    env.IMAGE_TAG = "${commitId}-${buildDate}"
 
                     echo "Git Commit: ${commitId}"
                     echo "Image Tag: ${env.IMAGE_TAG}"
