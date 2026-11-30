@@ -1,5 +1,6 @@
 
 @Library('shopmicro-library@main') _
+
 pipeline {
     agent any
 
