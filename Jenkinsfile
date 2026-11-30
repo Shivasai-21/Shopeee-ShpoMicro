@@ -23,7 +23,6 @@ pipeline {
 
     environment {
         AWS_REGION = 'ap-south-1'
-        IMAGE_TAG = "${BUILD_NUMBER}"
     }
 
     stages {
@@ -31,6 +30,26 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
+            }
+        }
+        stage('Generate Image Tag') {
+            steps {
+                script {
+                    def commitId = sh(
+                        script: 'git rev-parse --short=12 HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    def buildDate = sh(
+                        script: 'date -u +%Y%m%d-%H%M%S-%N',
+                        returnStdout: true
+                    ).trim()
+
+                    env.IMAGE_TAG = "${buildDate}-${commitId}"
+
+                    echo "Git Commit: ${commitId}"
+                    echo "Image Tag: ${env.IMAGE_TAG}"
+                }
             }
         }
 
