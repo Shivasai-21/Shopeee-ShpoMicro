@@ -3,22 +3,21 @@ def call(Map config = [:]) {
 
     def servicePath = config.servicePath
     def projectKey = config.projectKey
-    def projectName = config.projectName
+    def projectName = config.projectName ?: projectKey
+    def sonarInstallation = config.sonarInstallation ?: 'SonarQube'
 
     if (!servicePath || !projectKey) {
         error "servicePath and projectKey are required"
     }
-
-    def sonarInstallation = config.sonarInstallation ?: 'SonarQube'
 
     withSonarQubeEnv(sonarInstallation) {
 
         dir(servicePath) {
 
             sh """
-                mvn sonar:sonar \
+                mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
                     -Dsonar.projectKey=${projectKey} \
-                    -Dsonar.projectName="${projectName ?: projectKey}"
+                    -Dsonar.projectName="${projectName}"
             """
         }
     }
