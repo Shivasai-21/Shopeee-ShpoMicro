@@ -4,6 +4,10 @@
 pipeline {
     agent any
 
+    tools {
+        maven 'maven-3.10.2'
+    }
+
     triggers {
         githubPush()
     }
