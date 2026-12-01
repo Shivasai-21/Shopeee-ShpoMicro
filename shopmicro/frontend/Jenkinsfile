@@ -127,16 +127,31 @@ pipeline {
 
     post {
         success {
-            echo 'Frontend pipeline completed successfully.'
+            echo "Pipeline completed successfully."
+            echo "Service: ${env.SERVICE_NAME}"
+            echo "Image: ${env.IMAGE_NAME}:${env.IMAGE_TAG}"
         }
 
         failure {
-            echo 'Frontend pipeline failed. Check the stage logs.'
+            echo "Pipeline failed. Please check the failed stage."
+        }
+
+        unstable {
+            echo "Pipeline completed with unstable status. Check test results."
         }
 
         always {
-            echo "Build Number: ${BUILD_NUMBER}"
-            echo "Image: ${IMAGE_NAME}:${env.IMAGE_TAG ?: 'not-generated'}"
+            echo "Build Number: ${env.BUILD_NUMBER}"
+
+            archiveArtifacts(
+                artifacts: '**/trivy-*.json,**/trivy-*.html,**/target/surefire-reports/*.xml',
+                allowEmptyArchive: true,
+                fingerprint: true
+            )
+        }
+
+        cleanup {
+            echo "Post-build processing completed."
         }
     }
 }
