@@ -156,6 +156,13 @@ pipeline {
                 allowEmptyArchive: true,
                 fingerprint: true
             )
+            script {
+                if (env.IMAGE_TAG) {
+                    sh """
+                        docker rmi -f ${env.IMAGE_NAME}:${env.IMAGE_TAG} || true
+                    """
+                }
+            }
         }
 
         cleanup {
