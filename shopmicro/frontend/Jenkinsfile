@@ -16,6 +16,13 @@ pipeline {
         timestamps()
         disableConcurrentBuilds()
     }
+    parameters {
+        booleanParam(
+            name: 'PUSH_TO_ECR',
+            defaultValue: true,
+            description: 'Push this build image to Amazon ECR'
+        )
+    }
 
     environment {
         AWS_REGION = 'ap-south-1'
@@ -108,11 +115,14 @@ pipeline {
         }
 
         stage('ECR Push') {
+            when {
+                expression {
+                    return params.PUSH_TO_ECR
+                }
+            }
             steps {
                 script {
-                    def registry = ecrlogin(
-                        region: env.AWS_REGION
-                    )
+                    def registry = ecrlogin(region: env.AWS_REGION)
 
                     ecrpush(
                         registry: registry,
