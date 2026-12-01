@@ -22,6 +22,8 @@ pipeline {
         SERVICE_NAME = 'product-service'
         IMAGE_NAME = 'shopmicro-product-service'
         SERVICE_PATH = 'shopmicro/product-service'
+
+        
     }
 
     stages {

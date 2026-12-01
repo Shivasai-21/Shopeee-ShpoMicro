@@ -7,6 +7,9 @@ pipeline {
     triggers {
         githubPush()
     }
+    tools {
+        sonarQubeScanner 'SonarScanner'
+    }
 
     options {
         timestamps()
@@ -38,10 +41,10 @@ pipeline {
                         dir(env.SERVICE_PATH) {
                             sh '''
                                 sonar-scanner \
-                                  -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
-                                  -Dsonar.projectName="${SONAR_PROJECT_NAME}" \
-                                  -Dsonar.sources=. \
-                                  -Dsonar.exclusions=**/node_modules/**,**/dist/**
+                                -Dsonar.projectKey=shopmicro-frontend \
+                                -Dsonar.projectName="ShopMicro Frontend" \
+                                -Dsonar.sources=. \
+                                -Dsonar.exclusions="**/node_modules/**,**/dist/**"
                             '''
                         }
                     }
