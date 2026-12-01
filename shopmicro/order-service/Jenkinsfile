@@ -1,0 +1,136 @@
+
+@Library('shopmicro-library@main') _
+
+pipeline {
+    agent any
+
+    tools {
+        maven 'maven-3.10.2'
+    }
+
+    triggers {
+        githubPush()
+    }
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        AWS_REGION = 'ap-south-1'
+        SERVICE_NAME = 'order-service'
+        IMAGE_NAME = 'shopmicro-order-service'
+        SERVICE_PATH = 'shopmicro/order-service'
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Maven Build') {
+            steps {
+                mavenbuild(
+                    servicePath: env.SERVICE_PATH,
+                    goals: 'clean verify'
+                )
+            }
+        }
+
+        stage('SonarQube Scan') {
+            steps {
+                sonarqubescanner(
+                    servicePath: env.SERVICE_PATH,
+                    projectKey: 'shopmicro-order-service',
+                    projectName: 'ShopMicro Order Service',
+                    sonarInstallation: 'SonarQube'
+                )
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                sonarqubequalitygate(
+                    timeoutMinutes: 5
+                )
+            }
+        }
+
+        stage('Generate Image Tag') {
+            steps {
+                script {
+                    def commitId = sh(
+                        script: 'git rev-parse --short=12 HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    def buildDate = sh(
+                        script: 'date -u +%Y%m%d',
+                        returnStdout: true
+                    ).trim()
+
+                    env.IMAGE_TAG = "${commitId}-${buildDate}"
+
+                    echo "Git Commit: ${commitId}"
+                    echo "Image Tag: ${env.IMAGE_TAG}"
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                dockerbuild(
+                    imageName: env.IMAGE_NAME,
+                    imageTag: env.IMAGE_TAG,
+                    dockerfilePath: env.SERVICE_PATH
+                )
+            }
+        }
+
+        stage('Trivy Scan') {
+            steps {
+                trivyimagescan(
+                    imageName: env.IMAGE_NAME,
+                    imageTag: env.IMAGE_TAG,
+                    severity: 'CRITICAL'
+                )
+            }
+        }
+
+        stage('ECR Push') {
+            steps {
+                script {
+                    def registry = ecrlogin(
+                        region: env.AWS_REGION
+                    )
+
+                    ecrpush(
+                        registry: registry,
+                        repository: env.IMAGE_NAME,
+                        imageName: env.IMAGE_NAME,
+                        imageTag: env.IMAGE_TAG
+                    )
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Order Service pipeline completed successfully.'
+        }
+
+        failure {
+            echo 'Order Service pipeline failed. Check the stage logs.'
+        }
+
+        always {
+            echo "Build Number: ${BUILD_NUMBER}"
+            echo "Image: ${IMAGE_NAME}:${IMAGE_TAG ?: 'not-generated'}"
+        }
+    }
+}
