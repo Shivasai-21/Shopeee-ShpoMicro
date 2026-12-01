@@ -8,8 +8,9 @@ pipeline {
         githubPush()
     }
     tools {
-        sonarQubeScanner 'SonarScanner'
-    }
+            jdk 'jdk17'
+            maven 'maven-3.10.2'
+        }
 
     options {
         timestamps()
@@ -24,6 +25,7 @@ pipeline {
 
         SONAR_PROJECT_KEY = 'shopmicro-frontend'
         SONAR_PROJECT_NAME = 'ShopMicro Frontend'
+        IMAGE_TAG = ''
     }
 
     stages {
@@ -37,15 +39,19 @@ pipeline {
         stage('SonarQube Scan') {
             steps {
                 script {
+                    def scannerHome = tool 'SonarScanner'
+
                     withSonarQubeEnv('SonarQube') {
                         dir(env.SERVICE_PATH) {
-                            sh '''
-                                sonar-scanner \
-                                -Dsonar.projectKey=shopmicro-frontend \
-                                -Dsonar.projectName="ShopMicro Frontend" \
-                                -Dsonar.sources=. \
-                                -Dsonar.exclusions="**/node_modules/**,**/dist/**"
-                            '''
+                            withEnv(["PATH+SONAR=${scannerHome}/bin"]) {
+                                sh '''
+                                    sonar-scanner \
+                                    -Dsonar.projectKey=shopmicro-frontend \
+                                    -Dsonar.projectName="ShopMicro Frontend" \
+                                    -Dsonar.sources=. \
+                                    -Dsonar.exclusions="**/node_modules/**,**/dist/**"
+                                '''
+                            }
                         }
                     }
                 }
@@ -130,7 +136,7 @@ pipeline {
 
         always {
             echo "Build Number: ${BUILD_NUMBER}"
-            echo "Image: ${IMAGE_NAME}:${IMAGE_TAG ?: 'not-generated'}"
+            echo "Image: ${IMAGE_NAME}:${env.IMAGE_TAG ?: 'not-generated'}"
         }
     }
 }
