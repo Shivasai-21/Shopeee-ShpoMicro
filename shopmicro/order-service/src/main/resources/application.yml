@@ -17,7 +17,7 @@ spring:
 
 product:
   service:
-    url: ${PRODUCT_SERVICE_URL:http://localhost:8081}
+    url: ${PRODUCT_SERVICE_URL:http://product-service:8081}
 
 management:
   endpoints:
